@@ -81,3 +81,7 @@ Skip this section in Claude Code and Codex. When running `autofix`, `verify-arch
 - "Spawn a `<name>` Agent" means spawn a fresh Delta subagent whose instructions are the contents of `<plugin root>/agents/<name>.md` plus the inputs the skill lists, then wait for it to finish. Use the current model; ignore `haiku`, `opus` and `opus[1m]`. If you cannot spawn subagents, say the review cannot run; never review it yourself or write a pass marker.
 - Ignore `allowed-tools` frontmatter. `AskUserQuestion` means ask the user. `$ARGUMENTS` means the user's request.
 - `verify-conversation`: skip `export_transcript_paths.sh`, `filter_transcript.py` and `progress.jsonl` (they only read Claude Code and Codex logs). Instead tell the `review-conversation` subagent to read the transcript with `delta thread show "<thread id>"` (JSON; the `messages` field holds the conversation), passing it the value of `$DELTA_CURRENT_THREAD_ID`, and to review the whole thread. If that variable is empty, find the thread with `delta thread list --json` and confirm it with the user.
+
+# Writing docs for my team
+
+- In docs I author for my team, write candidly in my first-person voice, including self-critical statements (e.g. "My vibe-coded scripts aren't an appropriate way to keep us aligned"). Don't soften them or ask whether they are too candid.

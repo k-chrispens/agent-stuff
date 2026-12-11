@@ -24,9 +24,13 @@ The same patterns appear in agent-written READMEs and docs. These rules apply th
     - **That embed regenerable specifics** (litmus test: *would this sentence survive the next routine update?* If no: flag it).
     - **That reassure rather than inform** (e.g. adjectives like "trusted", "reviewed", or "production-ready" which address a reviewer, not a reader).
     - **That use spec-speak** (concepts invented in the PR), especially if they force readers to look up those concepts rather than orienting them.
+    - **That chain possessives or coined nouns** (e.g. "a step's push", "the tail's correction"). Name the thing in the field's terms and say what it belongs to explicitly ("the shift guidance adds in step k", "the noise added in the next step").
+    - **That pack several facts into one compressed sentence**: cause clauses stacked with "so" or a colon, relative clauses with the connecting word dropped ("ones the input lacks", "the PDB entry the input came from", "the chains written"), figurative verbs ("must not cost a run its coordinates"), or parenthesised lists of identifiers the reader does not need yet.
 
 2. Recommend useful comments:
     - Recommend **removing the comment altogether** if it is obvious from surrounding code.
+    - Recommend **plain sentences with one idea each**: state the situation first, then what the code does about it ("X may happen. To address this, we do Y."). Keep "that"/"which" in relative clauses, and prefer "we don't want A, so we do B" to an abstract statement of the constraint.
+    - When **an existing comment or docstring is being edited**, keep its wording and add a plain sentence for the new behaviour. Don't rewrite it.
     - Recommend **a much-shorter comment** (1-sentence, 1 line if possible) for most things.
     - Certainly **remove any language that would not be understandable** without the PR diff or conversation history.
     - Recommend **specific bug numbers & links** if, for the code to make sense, it *must* have a comment explaining the bug.
@@ -93,6 +97,63 @@ Correct:
 Nickname edges expand one hop out from the given forms — deliberately not chained.
 ```
 (one "deliberately" signals the design choice; the stacked "never"s rebut alternatives a reader never assumed).
+
+### Possessive chains and coined nouns
+
+Incorrect:
+```md
+The guidance correction pairs a step's push with the noise from the same step, but
+Boltz pairs it with the next step's noise.
+```
+
+Correct:
+```md
+The FK weights include a correction for how far guidance shifted the coordinates. We
+compute it from the shift and the noise added in the same step, but Boltz uses the
+noise added in the next step.
+```
+("push" was coined mid-conversation and "a step's push" hides which step's noise it pairs with; naming the shift in the field's terms and spelling out "added in the next step" lets a reader without the conversation follow it).
+
+### Compressed sentences
+
+Incorrect:
+```py
+"""Run a step that labels a structure from the deposit; log a failure instead of raising.
+
+These steps run after sampling, so a failure must not cost a completed run its
+coordinates: the caller writes the structure without deposited ids instead.
+"""
+```
+
+Correct:
+```py
+"""Run a step that labels a structure from the deposit, and log any failure.
+
+We don't want a failure here to fail saving coordinates after sampling. Instead we will
+write the structure without the deposit ids.
+"""
+```
+(the first version packs cause, constraint and consequence into one sentence joined by "so" and a colon, and "cost a completed run its coordinates" is a figure of speech; the second says what we don't want, then what we do instead).
+
+Incorrect:
+```md
+Models renumber residues and build ones the input lacks, so sampleworks writes
+`refined.cif` and the trajectory files with the chain, residue and entity ids of the PDB
+entry the input came from. A saved residue then has the same author ids (`auth_asym_id`,
+`auth_seq_id`, insertion code) and label ids (`label_asym_id`, `label_seq_id`,
+`label_entity_id`) as in the entry, and the file carries the entry's `entity`, ... rows
+for the chains and ligands written.
+```
+
+Correct:
+```md
+Structure predictors may renumber residues or add residues that are not modeled in the
+input. To address the potential numbering/identifier mismatches that this might cause,
+*sampleworks* writes CIF outputs using matched chain, residue, and entity ids from the
+input. A saved residue should have the same author and label ids as the input CIF, and
+it also has the `entity`, ... rows for all the molecules in the written file.
+```
+(the problem gets its own sentence before the remedy; "ones the input lacks" becomes "residues that are not modeled in the input"; the parenthesised column names are dropped because the reader only needs "author and label ids" here).
 
 ### Regenerable specifics in prose
 
